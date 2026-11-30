@@ -9,7 +9,7 @@ permissions: {}
 jobs:
   lint:
     name: Repository quality
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@a34ef0cefdef3b1e68a61cea52aae223f06f35e7 # PR #683 (unreleased)
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@95dfb5620ba01b459bcca619eccd0acbad871a8a # PR #683 (unreleased)
     permissions:
       actions: read
       contents: read
@@ -32,7 +32,7 @@ jobs:
   test:
     name: Python Continuous Integration
     # Use .python-version, aligned with the production Dockerfile.
-    uses: hoverkraft-tech/ci-github-python/.github/workflows/continuous-integration.yml@d02e214f134c9f847b3ead602f03a510970629ed # PR #11 (unreleased)
+    uses: hoverkraft-tech/ci-github-python/.github/workflows/continuous-integration.yml@20e0f199c5b6f58b8bfd7462e9455cb59adeb9e4 # PR #11 (unreleased)
     permissions:
       actions: read
       contents: read
@@ -65,7 +65,7 @@ jobs:
           tags: kube-certificates-syncer:ci
       - name: Test the production image
         # TODO: pin a release after https://github.com/hoverkraft-tech/ci-github-container/pull/1003.
-        uses: hoverkraft-tech/ci-github-container/actions/docker/test-image@92518e114a7c26c7cf11bec51f4c7ef6f10484c2 # PR #1003 (unreleased)
+        uses: hoverkraft-tech/ci-github-container/actions/docker/test-image@d608ca0bed1c71567e4d3eb452465a99432a7a06 # PR #1003 (unreleased)
         with:
           image: ${{ steps.image.outputs.imageid }}
           working-directory: tests/container-image
@@ -73,7 +73,7 @@ jobs:
   reports:
     if: always()
     needs: [lint, test, container]
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/ci-reports.yml@a34ef0cefdef3b1e68a61cea52aae223f06f35e7 # PR #683 (unreleased)
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/ci-reports.yml@95dfb5620ba01b459bcca619eccd0acbad871a8a # PR #683 (unreleased)
     permissions:
       actions: read
       contents: read
@@ -96,6 +96,6 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - uses: hoverkraft-tech/ci-github-common/actions/check-jobs@a34ef0cefdef3b1e68a61cea52aae223f06f35e7 # PR #683 (unreleased)
+      - uses: hoverkraft-tech/ci-github-common/actions/check-jobs@95dfb5620ba01b459bcca619eccd0acbad871a8a # PR #683 (unreleased)
         with:
           job-results: ${{ toJSON(needs) }}
