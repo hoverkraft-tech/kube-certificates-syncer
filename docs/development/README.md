@@ -35,7 +35,9 @@ remain enabled.
 
 ## Continuous integration
 
-The separate `CI complete` job waits for every required CI job and reporting.
+The separate `CI complete` job depends on `checks` and `reports`. Add new jobs to
+[the checks group](../../.github/workflows/__checks.yml); GitHub exports their
+results automatically, so publication and gate dependencies stay unchanged.
 It fails on failed, cancelled or unexpectedly skipped jobs. Report publication
 can succeed while reporting failed tests; the producer and `CI complete` remain
 failed. Require the resulting `CI complete / Check jobs` check for merging instead of treating the reporting
