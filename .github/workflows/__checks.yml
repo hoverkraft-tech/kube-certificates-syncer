@@ -13,7 +13,7 @@ permissions: {}
 jobs:
   lint:
     name: Repository quality
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@68fd463bb94cf9f7dc1db68d190cf57af3dfa8ca # PR #700 (unreleased)
     permissions:
       actions: read
       contents: read
@@ -25,13 +25,9 @@ jobs:
     with:
       # Keep the repository-managed CodeQL default setup for Python.
       codeql-languages: ""
+      # This small repository validates all files, including cross-file configuration.
       lint-all: true
       python-linter-toolchain: black
-      linter-env: |
-        IGNORE_GITIGNORED_FILES=true
-        LOG_LEVEL=INFO
-        PYTHON_BLACK_CONFIG_FILE=../../pyproject.toml
-        PYTHON_ISORT_CONFIG_FILE=../../pyproject.toml
 
   test:
     name: Python Continuous Integration
@@ -52,24 +48,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Setup Docker tooling
-        id: docker
-        uses: hoverkraft-tech/ci-github-container/actions/docker/setup@b055d6ce0f3a5e223615ad494d88d92e17af11e5 # 4.2.0
-        with:
-          oci-registry-username: ${{ github.actor }}
-          oci-registry-password: ${{ github.token }}
       - name: Build the locked production environment
         id: image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        # TODO: pin a release after https://github.com/hoverkraft-tech/ci-github-container/pull/1003.
+        uses: hoverkraft-tech/ci-github-container/actions/docker/build-image@3a669abdd308f05e7f43e16b57f0d40bed555969 # PR #1003 (unreleased)
         with:
-          builder: ${{ steps.docker.outputs.buildx-name }}
-          context: .
-          load: true
-          push: false
-          tags: kube-certificates-syncer:ci
+          push: "false"
+          platform: linux/amd64
       - name: Test the production image
         # TODO: pin a release after https://github.com/hoverkraft-tech/ci-github-container/pull/1003.
-        uses: hoverkraft-tech/ci-github-container/actions/docker/test-image@f56f64c8fe5bd66a5e1b59d591d2babdc6b00f16 # PR #1003 (unreleased)
+        uses: hoverkraft-tech/ci-github-container/actions/docker/test-image@3a669abdd308f05e7f43e16b57f0d40bed555969 # PR #1003 (unreleased)
         with:
-          image: ${{ steps.image.outputs.imageid }}
+          image: ${{ steps.image.outputs.image-id }}
           working-directory: tests/container-image
