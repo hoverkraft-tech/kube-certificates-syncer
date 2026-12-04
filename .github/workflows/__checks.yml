@@ -1,0 +1,61 @@
+---
+name: Internal - CI checks
+
+on:
+  workflow_call:
+    outputs:
+      job-results:
+        description: Every check result, supplied automatically by GitHub.
+        value: ${{ toJSON(jobs) }}
+
+permissions: {}
+
+jobs:
+  lint:
+    name: Repository quality
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@68fd463bb94cf9f7dc1db68d190cf57af3dfa8ca # PR #700 (unreleased)
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+      packages: read
+      pull-requests: write
+      security-events: write
+      statuses: write
+    with:
+      # Keep the repository-managed CodeQL default setup for Python.
+      codeql-languages: ""
+      python-linter-toolchain: black
+
+  test:
+    name: Python Continuous Integration
+    # Use .python-version, aligned with the production Dockerfile.
+    uses: hoverkraft-tech/ci-github-python/.github/workflows/continuous-integration.yml@79eebd1acbce46b0481455a069a3623988a18de1 # PR #11 (unreleased)
+    permissions:
+      actions: read
+      contents: read
+
+  container:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the locked production environment
+        id: image
+        # TODO: pin a release after https://github.com/hoverkraft-tech/ci-github-container/pull/1003.
+        uses: hoverkraft-tech/ci-github-container/actions/docker/build-image@3a669abdd308f05e7f43e16b57f0d40bed555969 # PR #1003 (unreleased)
+        with:
+          push: "false"
+          platform: linux/amd64
+      - name: Test the production image
+        # TODO: pin a release after https://github.com/hoverkraft-tech/ci-github-container/pull/1003.
+        uses: hoverkraft-tech/ci-github-container/actions/docker/test-image@3a669abdd308f05e7f43e16b57f0d40bed555969 # PR #1003 (unreleased)
+        with:
+          image: ${{ steps.image.outputs.image-id }}
+          working-directory: tests/container-image

@@ -17,18 +17,51 @@ certificate data to files, with optional filename remapping.
 
 Use it to copy cert-manager certificates into `/certs` for HAProxy hot reloads.
 
-## Usage
+## Install
 
-- Adapt the [example manifests](tests/manifests) to your namespace, image and storage.
-- Apply the namespace before its namespaced resources.
-- Create Secrets with the annotations configured in `config.yaml`.
-- Read the resulting files from the shared `/certs` volume.
+You need Git, `kubectl` connected to a Kubernetes cluster, permission to create
+the namespace and its resources, and a default StorageClass for the certificate
+volume. The syncer runs inside Kubernetes; Python and uv are not needed locally.
 
-The example Secrets contain synthetic data, not usable certificates. Replace them
-with your own certificates when deploying. The container runs as UID/GID 10001;
-its certificate volume must be writable by that user. The sample pod sets `fsGroup`
-to grant access to supported Kubernetes volumes and makes the root filesystem read-only.
-Adapt the sample NetworkPolicy to your Kubernetes API and DNS endpoints.
+```sh
+git clone https://github.com/hoverkraft-tech/kube-certificates-syncer.git
+cd kube-certificates-syncer
+```
+
+Review the [example manifests](tests/manifests) before applying them: choose your
+container image, storage and namespace, and allow your cluster's API and DNS
+endpoints in the NetworkPolicy. The example uses the `certs-syncer` namespace;
+the Secrets to watch must be in that same namespace.
+
+```sh
+kubectl apply -f tests/manifests/namespace.yaml
+for resource in serviceaccount role rolebinding configmap pvc networkpolicy deploy; do
+  kubectl apply -f "tests/manifests/${resource}.yaml"
+done
+kubectl -n certs-syncer rollout status deployment/certs-syncer
+```
+
+## Sync a certificate
+
+Create a Secret from your own certificate and key, then enable synchronization:
+
+```sh
+kubectl -n certs-syncer create secret tls example-com --cert=/path/to/tls.crt --key=/path/to/tls.key
+kubectl -n certs-syncer annotate secret example-com \
+  certificate-syncer-enabled="true" certificate-syncer-dryRun="false"
+kubectl -n certs-syncer exec deployment/certs-syncer -- ls -l /certs
+```
+
+The default configuration writes `/certs/example-com.crt` and
+`/certs/example-com.crt.key`, then updates them when the Secret changes. For an
+existing cert-manager Secret, run only the annotation command with its name.
+Mount the same certificate volume into the application that consumes these files.
+The volume must be writable by UID/GID 10001; the sample deployment sets `fsGroup`
+for this. Use `kubectl -n certs-syncer logs deployment/certs-syncer` to troubleshoot.
+
+The [ConfigMap](tests/manifests/configmap.yaml) controls annotation filters and
+filenames. `tests/manifests/certs.yaml` contains synthetic test data and is
+deliberately excluded from the installation commands above.
 
 See the [development guide](docs/development/README.md) for local setup and checks.
 
