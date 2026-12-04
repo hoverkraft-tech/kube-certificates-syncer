@@ -13,7 +13,7 @@ permissions: {}
 jobs:
   lint:
     name: Repository quality
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@cc9b360c9d6fc794dcc1797d4358e16b3f6b5e0b # PR #683 (unreleased)
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
     permissions:
       actions: read
       contents: read
@@ -36,7 +36,7 @@ jobs:
   test:
     name: Python Continuous Integration
     # Use .python-version, aligned with the production Dockerfile.
-    uses: hoverkraft-tech/ci-github-python/.github/workflows/continuous-integration.yml@c513f8986fea85fc59b99899616699a29c90c9a0 # PR #11
+    uses: hoverkraft-tech/ci-github-python/.github/workflows/continuous-integration.yml@79eebd1acbce46b0481455a069a3623988a18de1 # PR #11 (unreleased)
     permissions:
       actions: read
       contents: read
@@ -69,7 +69,7 @@ jobs:
           tags: kube-certificates-syncer:ci
       - name: Test the production image
         # TODO: pin a release after https://github.com/hoverkraft-tech/ci-github-container/pull/1003.
-        uses: hoverkraft-tech/ci-github-container/actions/docker/test-image@60fbfc8f0a542f6e0bae7eda4fea6aae0718f354 # PR #1003 (unreleased)
+        uses: hoverkraft-tech/ci-github-container/actions/docker/test-image@f56f64c8fe5bd66a5e1b59d591d2babdc6b00f16 # PR #1003 (unreleased)
         with:
           image: ${{ steps.image.outputs.imageid }}
           working-directory: tests/container-image
