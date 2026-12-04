@@ -25,8 +25,6 @@ jobs:
     with:
       # Keep the repository-managed CodeQL default setup for Python.
       codeql-languages: ""
-      # This small repository validates all files, including cross-file configuration.
-      lint-all: true
       python-linter-toolchain: black
 
   test:

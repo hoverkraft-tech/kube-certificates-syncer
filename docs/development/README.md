@@ -45,6 +45,8 @@ workflow as the overall CI verdict.
 
 Pull requests, merge queues and main-branch pushes run the shared language checks
 and repository linter. A weekly run detects newly disclosed dependency vulnerabilities.
+Repository lint uses Common's default scope: changed files on pull requests and
+all files on other triggers, matching the other consumer projects.
 Python lint, tests, audit and coverage run once using
 [.python-version](../../.python-version). Keep this pin aligned with the production
 [Dockerfile](../../Dockerfile), which defines the deployed runtime. The Python
@@ -74,9 +76,10 @@ Review the lockfile and run `make ci` when updating dependencies or features.
 
 Tests use synthetic Kubernetes events and temporary directories, without a cluster.
 Docker installs production dependencies from the same uv lockfile as CI.
-The container job uses `ci-github-container/actions/docker/setup` to manage Docker,
-Buildx and registry authentication. Docker's build action loads the image locally
-and passes its exact image ID to `ci-github-container/actions/docker/test-image`.
+The container job uses `ci-github-container/actions/docker/build-image` with
+`push: false` to load the image locally without registry authentication or
+publication. It passes the exact image ID to
+`ci-github-container/actions/docker/test-image`.
 The action detects the [Goss suite](../../tests/container-image/goss.yaml),
 which checks the production user, application import, read-only root filesystem
 and writable certificate volume with dropped capabilities and no new privileges.
