@@ -9,7 +9,7 @@ permissions: {}
 jobs:
   lint:
     name: Repository quality
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@af0bdd6313bd49aaf4a8a7f0de005fb0db856b03 # 4.3.3
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
     permissions:
       actions: read
       contents: read
@@ -49,7 +49,7 @@ jobs:
           persist-credentials: false
       - name: Setup Docker tooling
         id: docker
-        uses: hoverkraft-tech/ci-github-container/actions/docker/setup@b055d6ce0f3a5e223615ad494d88d92e17af11e5 # 4.2.0
+        uses: hoverkraft-tech/ci-github-container/actions/docker/setup@dbedfb4cb17babf5aaf490ae9ff0a18da81cac08 # 4.3.0
         with:
           oci-registry-username: ${{ github.actor }}
           oci-registry-password: ${{ github.token }}
@@ -76,7 +76,7 @@ jobs:
   reports:
     if: ${{ !cancelled() }}
     needs: [lint, test]
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/ci-reports.yml@af0bdd6313bd49aaf4a8a7f0de005fb0db856b03 # 4.3.3
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/ci-reports.yml@26f3d6878844ec53849eec6ac75af8d14ea402e9 # 5.0.0
     permissions:
       contents: read
       pull-requests: write
