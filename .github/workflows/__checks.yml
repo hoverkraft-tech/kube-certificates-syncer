@@ -3,6 +3,11 @@ name: Internal - CI checks
 
 on:
   workflow_call:
+    inputs:
+      release-tag:
+        description: Intended image tag for promotion after validation.
+        type: string
+        default: ""
     outputs:
       job-results:
         description: Every check result, supplied automatically by GitHub.
@@ -47,12 +52,15 @@ jobs:
       oci-registry-password: ${{ secrets.GITHUB_TOKEN }}
     with:
       candidate: true
-      images: '[{"name": "app", "platforms": ["linux/amd64"]}]'
+      images: |
+        [{"name": "app", "platforms": ["linux/amd64"], "tag": ${{ toJSON(inputs.release-tag) }}}]
 
   test-image:
     name: Test production image
     needs: docker-build-images
     runs-on: ubuntu-latest
+    outputs:
+      validated-images: ${{ needs.docker-build-images.outputs.built-images }}
     permissions:
       actions: read # Collect Goss results for the CI report.
       contents: read

@@ -5,5 +5,7 @@ paths:
     ignore: ['^unknown permission scope "code-quality"\.']
   .github/workflows/pull-request-ci.yml:
     ignore: ['^unknown permission scope "code-quality"\.']
+  .github/workflows/release.yml:
+    ignore: ['^unknown permission scope "code-quality"\.']
   .github/workflows/__shared-ci.yml:
     ignore: ['^unknown permission scope "code-quality"\.']

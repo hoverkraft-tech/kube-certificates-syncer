@@ -120,6 +120,29 @@ uv run --locked python -m kube_certificates_syncer.main
 The Kubernetes stubs omit `Watch`; [typings](../../typings/kubernetes/watch/__init__.pyi)
 covers its public streaming API without ignored imports.
 
+## Release
+
+The [Prepare release workflow](../../.github/workflows/prepare-release.yml) labels
+pull requests using their Conventional Commit titles. To publish, run
+[Release](../../.github/workflows/release.yml) from `main` in GitHub Actions.
+The Python release planner selects the next version and skips unchanged releases.
+
+The workflow runs [shared CI](../../.github/workflows/__shared-ci.yml) with the
+planned version. After the checks, consolidated report and CI gate succeed,
+promotion verifies the signature and provenance of the exact digest tested by
+Goss and publishes that version to both registries.
+
+- `ghcr.io/hoverkraft-tech/kube-certificates-syncer/app`
+- `docker.io/webofmars/certs-syncer`
+
+Set the repository variable `DOCKERHUB_REGISTRY_USERNAME` and secret
+`DOCKERHUB_REGISTRY_PASSWORD` to an account name and a token with write access
+to the Docker Hub repository. The GitHub release is created for the tested commit
+only after promotion succeeds.
+
+If promotion fails, rerun all jobs so the build and validation evidence come
+from the same attempt. If only GitHub release creation fails, rerun that job.
+
 ## Container policy
 
 The container runs as a non-root user and declares `HEALTHCHECK NONE`: this

@@ -3,12 +3,23 @@ name: Internal - Shared continuous integration
 
 on:
   workflow_call:
+    inputs:
+      release-tag:
+        description: Intended image tag for promotion after validation.
+        type: string
+        default: ""
+    outputs:
+      job-results:
+        description: Build and validation results for image promotion.
+        value: ${{ jobs.checks.outputs.job-results }}
 
 permissions: {}
 
 jobs:
   checks:
     uses: $/.github/workflows/__checks.yml
+    with:
+      release-tag: ${{ inputs.release-tag }}
     permissions:
       actions: read
       attestations: write
