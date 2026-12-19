@@ -30,8 +30,12 @@ git clone https://github.com/hoverkraft-tech/kube-certificates-syncer.git
 cd kube-certificates-syncer
 ```
 
-Review the [example manifests](tests/manifests) before applying them: choose your
-container image, storage and namespace, and allow your cluster's API and DNS
+The [example deployment](tests/manifests/deploy.yaml) pins a Linux AMD64 image
+by version and digest. For a newer [release](https://github.com/hoverkraft-tech/kube-certificates-syncer/releases),
+use the matching tag and digest from [Docker Hub](https://hub.docker.com/r/webofmars/certs-syncer/tags).
+
+Review the [example manifests](tests/manifests) before applying them. Choose your
+storage and namespace, and allow your cluster's API and DNS
 endpoints in the NetworkPolicy. The example uses the `certs-syncer` namespace;
 the Secrets to watch must be in that same namespace.
 

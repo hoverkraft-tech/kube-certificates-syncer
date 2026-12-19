@@ -1,0 +1,72 @@
+---
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    uses: hoverkraft-tech/ci-github-python/.github/workflows/prepare-package-release.yml@fa1a28c036573d98a3c61758b04f5b31402dd720 # 1.0.0
+    permissions:
+      contents: read
+      pull-requests: read
+
+  validate:
+    needs: prepare
+    if: needs.prepare.outputs.status == 'ready'
+    uses: $/.github/workflows/__shared-ci.yml
+    with:
+      release-tag: ${{ needs.prepare.outputs.tag }}
+    permissions:
+      actions: read
+      attestations: write
+      contents: read
+      id-token: write
+      issues: read
+      packages: write
+      pull-requests: write
+      security-events: write
+      code-quality: write
+      statuses: write
+
+  promote:
+    needs: [prepare, validate]
+    uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-promote-images.yml@0335e2fb19adfc0d098125bcd263cb922a828277 # 5.0.1
+    permissions:
+      actions: read
+      attestations: read
+      contents: read
+      deployments: write
+      packages: write
+      pull-requests: read
+    with:
+      checks: ${{ toJSON(needs) }}
+      copy-to: docker.io/webofmars/certs-syncer:${{ needs.prepare.outputs.tag }}
+    secrets:
+      oci-registry-password: ${{ secrets.GITHUB_TOKEN }}
+      destination-credentials: |
+        {"docker.io":{
+          "username":${{ toJSON(vars.DOCKERHUB_REGISTRY_USERNAME) }},
+          "password":${{ toJSON(vars.DOCKERHUB_REGISTRY_USERNAME && secrets.DOCKERHUB_REGISTRY_PASSWORD) }}
+        }}
+
+  release:
+    needs: [prepare, promote]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: hoverkraft-tech/ci-github-publish/actions/release/create@9bdc7cb1abaa42bed6ecd66f48a742a22169a06a # 3.1.6
+        with:
+          tag: ${{ needs.prepare.outputs.tag }}
+          target-ref: ${{ github.sha }}
+          changelog-summary: ${{ secrets.CHANGELOG_SUMMARY }}
