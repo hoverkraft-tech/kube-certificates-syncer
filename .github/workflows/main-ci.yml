@@ -20,12 +20,14 @@ jobs:
   ci:
     uses: $/.github/workflows/__shared-ci.yml
     permissions:
+      actions: read
+      attestations: write
       contents: read
       id-token: write
-      actions: read
-      issues: write
-      packages: read
+      issues: read
+      packages: write
       pull-requests: write
       security-events: write
+      code-quality: write
       statuses: write
 # jscpd:ignore-end
