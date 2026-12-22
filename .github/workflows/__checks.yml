@@ -18,7 +18,7 @@ permissions: {}
 jobs:
   lint:
     name: Repository quality
-    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@8a59f38999bcf4993b2edcaa43522d5d3d39078f # 7.0.2
+    uses: hoverkraft-tech/ci-github-common/.github/workflows/linter.yml@8236de65f1b3ceab260e7f5fd6bcab99c25940f0 # 8.0.2
     permissions:
       actions: read # Collect lint results for the CI report.
       contents: read
@@ -31,7 +31,7 @@ jobs:
   test:
     name: Python Continuous Integration
     # Use .python-version, aligned with the production Dockerfile.
-    uses: hoverkraft-tech/ci-github-python/.github/workflows/continuous-integration.yml@fa1a28c036573d98a3c61758b04f5b31402dd720 # 1.0.0
+    uses: hoverkraft-tech/ci-github-python/.github/workflows/continuous-integration.yml@9a2a77d1c5333f9959178823aced98d0319973cb # 2.0.0
     permissions:
       actions: read # Collect Python test and coverage reports.
       contents: read
@@ -40,7 +40,7 @@ jobs:
   docker-build-images:
     name: Build production image
     needs: [lint, test]
-    uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-build-images.yml@0335e2fb19adfc0d098125bcd263cb922a828277 # 5.0.1
+    uses: hoverkraft-tech/ci-github-container/.github/workflows/docker-build-images.yml@0ab8fc16d79b968e7d065e4026d4c803bd066a91 # 5.0.3
     permissions:
       attestations: write
       contents: read
@@ -69,12 +69,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: hoverkraft-tech/ci-github-container/actions/docker/setup@0335e2fb19adfc0d098125bcd263cb922a828277 # 5.0.1
+      - uses: hoverkraft-tech/ci-github-container/actions/docker/setup@0ab8fc16d79b968e7d065e4026d4c803bd066a91 # 5.0.3
         with:
           setup-buildx: "false"
           oci-registry-username: ${{ github.actor }}
           oci-registry-password: ${{ github.token }}
-      - uses: hoverkraft-tech/ci-github-container/actions/docker/test-image@0335e2fb19adfc0d098125bcd263cb922a828277 # 5.0.1
+      - uses: hoverkraft-tech/ci-github-container/actions/docker/test-image@0ab8fc16d79b968e7d065e4026d4c803bd066a91 # 5.0.3
         with:
           image: ${{ fromJSON(needs.docker-build-images.outputs.built-images).app.images[0] }}
           working-directory: tests/container-image
